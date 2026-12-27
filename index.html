@@ -1,38 +1,102 @@
-🍎 APPLE SIGNAL
-Outil de suivi et d'analyse statistique
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apple Signal</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;padding:16px}
+h1{text-align:center;color:#55dfaa}
+.card{background:#1e293b;padding:15px;border-radius:12px;margin:15px 0}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.cell{background:#334155;color:white;border:0;padding:15px 3px;border-radius:8px}
+.cell.selected{background:#55dfaa;color:#102018}
+button.save{background:#55dfaa;color:#102018;padding:12px;border:0;border-radius:8px}
+input{padding:12px;width:90%;border-radius:8px;border:0}
+</style>
+</head>
+<body>
+<h1>🍎 APPLE SIGNAL</h1>
+<p style="text-align:center">Suivi et analyse statistique</p>
 
-📊 Tableau de suivi
-Sélectionne les cases que tu souhaites noter après une partie.
+<div class="card">
+<h3>📊 Tableau de suivi</h3>
+<p>Sélectionne les cases observées après une partie.</p>
+<div class="grid" id="grid"></div>
+<button class="save" onclick="saveSelection()">Enregistrer les cases</button>
+</div>
 
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-📝 Historique
-Note ou observation
- Enregistrer
-📈 Statistiques
-0 observation(s) enregistrée(s).
+<div class="card">
+<h3>📝 Observations</h3>
+<input id="note" placeholder="Écris ton observation">
+<br><br>
+<button class="save" onclick="saveNote()">Enregistrer la note</button>
+<div id="history"></div>
+</div>
 
-Effacer l'historique 
+<div class="card">
+<h3>📈 Statistiques</h3>
+<p id="stats">0 observation enregistrée.</p>
+<button class="save" onclick="clearHistory()">Effacer l'historique</button>
+</div>
+
+<p style="font-size:12px;color:#aaa">Apple Signal analyse les observations passées. Il ne prédit pas les cases gagnantes.</p>
+
+<script>
+let selected=[];
+let history=JSON.parse(localStorage.getItem("appleHistory")||"[]");
+const grid=document.getElementById("grid");
+
+for(let i=1;i<=25;i++){
+ const b=document.createElement("button");
+ b.className="cell";
+ b.textContent=i;
+ b.onclick=()=>{
+  b.classList.toggle("selected");
+  if(selected.includes(i)) selected=selected.filter(x=>x!==i);
+  else selected.push(i);
+ };
+ grid.appendChild(b);
+}
+
+function saveSelection(){
+ if(selected.length===0){alert("Sélectionne au moins une case.");return;}
+ history.unshift({date:new Date().toLocaleString(),text:"Cases observées : "+selected.join(", ")});
+ selected=[];
+ document.querySelectorAll(".cell").forEach(b=>b.classList.remove("selected"));
+ save();
+}
+
+function saveNote(){
+ const note=document.getElementById("note").value.trim();
+ if(!note){alert("Écris une observation.");return;}
+ history.unshift({date:new Date().toLocaleString(),text:note});
+ document.getElementById("note").value="";
+ save();
+}
+
+function save(){
+ localStorage.setItem("appleHistory",JSON.stringify(history));
+ render();
+}
+
+function render(){
+ document.getElementById("history").innerHTML="";
+ history.forEach(item=>{
+  const p=document.createElement("p");
+  p.textContent=item.date+" — "+item.text;
+  document.getElementById("history").appendChild(p);
+ });
+ document.getElementById("stats").textContent=history.length+" observation(s) enregistrée(s).";
+}
+
+function clearHistory(){
+ if(confirm("Effacer tout l'historique ?")){
+  history=[];
+  save();
+ }
+}
+render();
+</script>
+</body>
+</html>
